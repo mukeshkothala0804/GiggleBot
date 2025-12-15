@@ -1,0 +1,16 @@
+.pio/
+.vscode/
+*.bin
+*.elf
+*.o
+*.a
+output/
+__pycache__/
+*.pyc
+node_modules/
+build/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+memory-bank/_*
