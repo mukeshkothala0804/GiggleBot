@@ -5,14 +5,14 @@
 #include "../include/Pins.h"
 #include "Types.h"
 
-// 1.3" 128x128 OLED Driver (SH1107)
-// Note: If using a different controller (e.g. SSD1327), update this line.
-// We use SH1107 which is common for monochrome 128x128 1.3" displays.
+// 1.3" 128x64 OLED Driver (SH1106)
+// Note: If using a different controller (e.g. SSD1306), update this line.
+// We use SH1106 which is common for monochrome 128x64 1.3" displays.
 class DisplayDriver {
 private:
     // Full buffer mode for smooth animations
-    // Using Seeed definition as a generic SH1107 128x128 template
-    U8G2_SH1107_SEEED_128X128_F_HW_I2C u8g2;
+    // Using SH1106 128x64 generic template
+    U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2;
 
 public:
     // Initialize with specific I2C pins
@@ -25,7 +25,7 @@ public:
         u8g2.setFont(u8g2_font_ncenB08_tr);
         u8g2.drawStr(0, 10, "GiggleBot Init...");
         u8g2.sendBuffer();
-        Serial.println("Display Initialized (128x128)");
+        Serial.println("Display Initialized (128x64)");
     }
 
     void showSplash() {

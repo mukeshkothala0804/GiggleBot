@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GiggleBot</title>
+</head>
+<body>
+<h1>GiggleBot Interface</h1>
+<div id="status">Loading...</div>
+<script>
+fetch('/api/status')
+  .then(response => response.json())
+  .then(data => document.getElementById('status').innerText = JSON.stringify(data, null, 2));
+</script>
+</body>
+</html>

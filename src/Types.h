@@ -30,5 +30,5 @@ inline BotEvent stringToEvent(const String& s) {
 
 // Display Constants
 #define DISPLAY_WIDTH 128
-#define DISPLAY_HEIGHT 128
-#define FRAME_BUFFER_SIZE (DISPLAY_WIDTH * DISPLAY_HEIGHT / 8) // 2048 bytes
+#define DISPLAY_HEIGHT 64
+#define FRAME_BUFFER_SIZE (DISPLAY_WIDTH * DISPLAY_HEIGHT / 8) // 1024 bytes
