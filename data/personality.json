@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "Gigi",
+    "version": "1.0"
+  },
+  "idle": {
+    "animation": "/idle.bin",
+    "interval_ms": 3000
+  },
+  "events": {
+    "TAP": {
+      "visual": "/happy.bin",
+      "audio": "/giggle.wav",
+      "priority": 1
+    }
+  }
+}

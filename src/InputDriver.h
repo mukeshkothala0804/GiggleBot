@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <OneButton.h>
 #include "../include/Pins.h"
+#include "EventBus.h"
 
 class InputDriver {
 private:
@@ -24,5 +25,6 @@ public:
 
     void onClick() {
         Serial.println("EVENT: Tap Detected!");
+        EventBus::getInstance().publish(BotEvent::TAP);
     }
 };
