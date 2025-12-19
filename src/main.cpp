@@ -69,6 +69,7 @@ void loop() {
     audio.loop();
     input.tick();
     engine.loop();
+    web.loop();
     
     // Simple verification heartbeat
     static unsigned long lastStats = 0;

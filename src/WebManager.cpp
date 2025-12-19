@@ -10,6 +10,14 @@ void WebManager::init() {
     // Serve static files
     server->serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
 
+    // DNS Server for Captive Portal
+    dnsServer.start(53, "*", WiFi.softAPIP());
+
+    // Redirect unknown requests to Captive Portal
+    server->onNotFound([](AsyncWebServerRequest *request){
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
     // API: Status
     server->on("/api/status", HTTP_GET, [](AsyncWebServerRequest *request){
         JsonDocument doc;
@@ -54,4 +62,8 @@ void WebManager::init() {
 void WebManager::begin() {
     server->begin();
     Serial.println("Web Server Started");
+}
+
+void WebManager::loop() {
+    dnsServer.processNextRequest();
 }
