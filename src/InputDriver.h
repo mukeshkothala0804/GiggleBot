@@ -9,9 +9,15 @@ private:
     OneButton btn;
 
 public:
-    InputDriver() : btn(PIN_INPUT_BTN, true) {} // active low
+    // TTP223 is usually Active High (Output goes HIGH on touch).
+    // OneButton(pin, activeLow) -> activeLow=false for Active High.
+    InputDriver() : btn(PIN_TOUCH, false) {} 
 
     void init() {
+        // OneButton sets pin mode, but for TTP223 we might want INPUT (floating) or INPUT_PULLDOWN if not built-in
+        // The library handles input mode based on activeLow (INPUT_PULLUP if activeLow).
+        // If activeHigh, it uses INPUT. TTP223 drives the pin, so INPUT is fine.
+        
         // Attach callback using lambda to capture 'this'
         btn.attachClick([](void *scope) {
             ((InputDriver*)scope)->onClick();

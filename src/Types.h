@@ -30,11 +30,13 @@ enum class BotEvent {
     WIFI_CONNECTED,
     WIFI_DISCONNECTED,
     CONFIG_UPDATED,
+    WAKE_WORD,
     ERROR
 };
 
 // Convert string to event for JSON parsing
 inline BotEvent stringToEvent(const String& s) {
+    if (s == "WAKE_WORD") return BotEvent::WAKE_WORD;
     if (s == "TAP") return BotEvent::TAP;
     if (s == "DOUBLE_TAP") return BotEvent::DOUBLE_TAP;
     if (s == "TRIPLE_TAP") return BotEvent::TRIPLE_TAP;
@@ -59,11 +61,13 @@ inline BotEvent stringToEvent(const String& s) {
     if (s == "CHARGING_STOP") return BotEvent::CHARGING_STOP;
     if (s == "WIFI_CONNECTED") return BotEvent::WIFI_CONNECTED;
     if (s == "WIFI_DISCONNECTED") return BotEvent::WIFI_DISCONNECTED;
+    if (s == "WAKE_WORD") return BotEvent::WAKE_WORD;
     return BotEvent::NONE;
 }
 
 inline String eventToString(BotEvent e) {
     switch(e) {
+        case BotEvent::WAKE_WORD: return "WAKE_WORD";
         case BotEvent::TAP: return "TAP";
         case BotEvent::DOUBLE_TAP: return "DOUBLE_TAP";
         case BotEvent::TRIPLE_TAP: return "TRIPLE_TAP";

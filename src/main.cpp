@@ -4,6 +4,9 @@
 #include "DisplayDriver.h"
 #include "AudioDriver.h"
 #include "InputDriver.h"
+#include "VibrationDriver.h"
+#include "TiltDriver.h"
+#include "AudioInputDriver.h"
 #include "EmotionEngine.h"
 #include "RadioManager.h"
 #include "BLEManager.h"
@@ -13,6 +16,9 @@
 DisplayDriver display;
 AudioDriver audio;
 InputDriver input;
+VibrationDriver vibration;
+TiltDriver tilt;
+AudioInputDriver mic;
 EmotionEngine engine;
 BLEManager ble;
 WebManager web;
@@ -21,7 +27,7 @@ void setup() {
     Serial.begin(115200);
     // Brief delay to allow Serial monitor to catch up
     delay(2000); 
-    Serial.println("\n--- GiggleBot Firmware Phase 3 ---");
+    Serial.println("\n--- GiggleBot Firmware Phase 5: Sensors & Wake Word ---");
 
     // 1. Filesystem
     Serial.println("Initializing Filesystem...");
@@ -35,12 +41,15 @@ void setup() {
     display.showSplash();
     
     // 3. Audio
-    Serial.println("Initializing Audio...");
+    Serial.println("Initializing Audio Output...");
     audio.init();
 
-    // 4. Input
-    Serial.println("Initializing Input...");
-    input.init();
+    // 4. Sensors
+    Serial.println("Initializing Sensors...");
+    input.init();     // Touch
+    vibration.init(); // Shake
+    tilt.init();      // Tilt/Roll
+    mic.init();       // Wake Word
 
     // 5. Connectivity
     Serial.println("Initializing Connectivity...");
@@ -67,7 +76,14 @@ void setup() {
 void loop() {
     // Critical loops
     audio.loop();
+    
+    // Sensor Ticks
     input.tick();
+    vibration.tick();
+    tilt.tick();
+    mic.tick();
+
+    // Logic Loops
     engine.loop();
     web.loop();
     
