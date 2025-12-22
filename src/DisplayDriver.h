@@ -54,6 +54,12 @@ public:
         u8g2.clearBuffer();
         u8g2.sendBuffer();
     }
+
+    void drawText(int x, int y, const char* text) {
+        u8g2.setFont(u8g2_font_ncenB08_tr);
+        u8g2.drawStr(x, y, text);
+        u8g2.sendBuffer();
+    }
     
     // Direct access if needed
     U8G2& getU8G2() { return u8g2; }

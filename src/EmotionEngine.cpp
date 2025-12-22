@@ -39,16 +39,25 @@ void EmotionEngine::onEvent(BotEvent event) {
     BotAction action = config.getAction(event);
     if (action.isValid()) {
         Serial.printf("Engine: Reacting to event %d\n", (int)event);
-        playReaction(action);
+        playReaction(action, event);
     }
 }
 
-void EmotionEngine::playReaction(BotAction action) {
+void EmotionEngine::playReaction(BotAction action, BotEvent event) {
     state = EngineState::INTERACTION;
     
     // Play Visual
+    bool visualPlayed = false;
     if (action.visualPath.length() > 0) {
         assets->play(action.visualPath, false); // Play once
+        visualPlayed = true;
+    }
+
+    // Debug: If no visual, show event name
+    if (!visualPlayed && display) {
+        display->clear();
+        String text = "EVENT: " + eventToString(event);
+        display->drawText(0, 35, text.c_str());
     }
 
     // Play Audio

@@ -23,7 +23,7 @@ private:
     unsigned long stateStartTime;
 
     void enterIdle();
-    void playReaction(BotAction action);
+    void playReaction(BotAction action, BotEvent event);
     void onEvent(BotEvent event);
 
 public:
