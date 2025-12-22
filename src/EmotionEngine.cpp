@@ -28,6 +28,14 @@ void EmotionEngine::enterIdle() {
 }
 
 void EmotionEngine::onEvent(BotEvent event) {
+    if (event == BotEvent::CONFIG_UPDATED) {
+        Serial.println("Engine: Config updated, reloading...");
+        if (config.load()) {
+            enterIdle();
+        }
+        return;
+    }
+
     BotAction action = config.getAction(event);
     if (action.isValid()) {
         Serial.printf("Engine: Reacting to event %d\n", (int)event);

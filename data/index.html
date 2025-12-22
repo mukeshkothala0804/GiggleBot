@@ -1,15 +1,327 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>GiggleBot</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GiggleBot Studio</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --primary: #bb86fc;
+            --secondary: #03dac6;
+            --danger: #cf6679;
+            --input-bg: #2d2d2d;
+            --border: #333;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 { color: var(--primary); }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+        .col { flex: 1; }
+        input, select, button {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button { cursor: pointer; font-weight: bold; transition: background 0.2s; }
+        button.primary { background-color: var(--primary); color: #000; border: none; }
+        button.danger { background-color: var(--danger); color: #000; border: none; }
+        button:hover { opacity: 0.9; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+        
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .status-item { background: var(--input-bg); padding: 10px; border-radius: 4px; text-align: center; }
+        .status-label { font-size: 0.8em; color: #aaa; }
+        .status-value { font-size: 1.2em; font-weight: bold; }
+
+        .file-list { max-height: 300px; overflow-y: auto; }
+        .config-section { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px; }
+    </style>
 </head>
 <body>
-<h1>GiggleBot Interface</h1>
-<div id="status">Loading...</div>
+
+    <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
+        <h1>GiggleBot Studio</h1>
+        <div id="connection-status" style="color:var(--secondary)">Connected</div>
+    </div>
+
+    <!-- STATUS CARD -->
+    <div class="card">
+        <h2>System Status</h2>
+        <div class="status-grid" id="status-grid">
+            <div class="status-item"><div class="status-label">Uptime</div><div class="status-value" id="s-uptime">-</div></div>
+            <div class="status-item"><div class="status-label">Heap</div><div class="status-value" id="s-heap">-</div></div>
+            <div class="status-item"><div class="status-label">IP</div><div class="status-value" id="s-ip">-</div></div>
+            <div class="status-item"><div class="status-label">SSID</div><div class="status-value" id="s-ssid">-</div></div>
+        </div>
+    </div>
+
+    <!-- ASSET MANAGER -->
+    <div class="card">
+        <h2>Asset Manager</h2>
+        <div class="row">
+            <input type="file" id="file-upload" multiple>
+            <button class="primary" onclick="uploadFiles()">Upload Selected</button>
+        </div>
+        <div class="file-list">
+            <table id="file-table">
+                <thead><tr><th>Name</th><th>Size</th><th>Action</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PERSONALITY EDITOR -->
+    <div class="card">
+        <div class="row" style="justify-content:space-between">
+            <h2>Personality Config</h2>
+            <button class="primary" onclick="saveConfig()">SAVE CONFIGURATION</button>
+        </div>
+
+        <div class="config-section">
+            <h3>Idle State</h3>
+            <div class="row">
+                <label>Animation:</label>
+                <select id="idle-anim" class="file-select-bin"></select>
+            </div>
+            <div class="row">
+                <label>Interval (ms):</label>
+                <input type="number" id="idle-interval" value="3000">
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3>Event Mappings</h3>
+            <table id="event-table">
+                <thead><tr><th>Trigger</th><th>Visual (.bin)</th><th>Audio (.wav)</th><th>Action</th></tr></thead>
+                <tbody id="event-list"></tbody>
+            </table>
+            <br>
+            <button class="secondary" onclick="addEventRow()">+ Add Event</button>
+        </div>
+    </div>
+
 <script>
-fetch('/api/status')
-  .then(response => response.json())
-  .then(data => document.getElementById('status').innerText = JSON.stringify(data, null, 2));
+    // GLOBAL STATE
+    let files = [];
+    let config = { meta: {}, idle: {}, events: {} };
+    
+    const KNOWN_EVENTS = [
+        "TAP", "DOUBLE_TAP", "TRIPLE_TAP", "LONG_TOUCH", "TAP_HOLD", 
+        "TWO_FINGER_TAP", "SIDE_TAP", "TOP_TAP", "SWIPE_LEFT", 
+        "SWIPE_RIGHT", "SWIPE_UP", "SWIPE_DOWN", "RUB", "TICKLE", 
+        "PALM_COVER", "SHAKE", "TILT", "FREEFALL", "ROLL", 
+        "BATTERY_LOW", "CHARGING_START", "CHARGING_STOP", 
+        "WIFI_CONNECTED", "WIFI_DISCONNECTED", "BOOT"
+    ];
+
+    // INIT
+    window.onload = async () => {
+        await refreshStatus();
+        await refreshFiles();
+        await loadConfig();
+        setInterval(refreshStatus, 5000);
+    };
+
+    // API CALLS
+    async function refreshStatus() {
+        try {
+            const res = await fetch('/api/status');
+            const data = await res.json();
+            document.getElementById('s-uptime').innerText = Math.floor(data.uptime/1000) + "s";
+            document.getElementById('s-heap').innerText = Math.floor(data.heap/1024) + " KB";
+            document.getElementById('s-ip').innerText = data.ip;
+            document.getElementById('s-ssid').innerText = data.ssid;
+            document.getElementById('connection-status').innerText = "Connected";
+            document.getElementById('connection-status').style.color = "var(--secondary)";
+        } catch(e) {
+            document.getElementById('connection-status').innerText = "Disconnected";
+            document.getElementById('connection-status').style.color = "var(--danger)";
+        }
+    }
+
+    async function refreshFiles() {
+        const res = await fetch('/api/files');
+        files = await res.json();
+        renderFileList();
+        populateDropdowns();
+    }
+
+    async function uploadFiles() {
+        const input = document.getElementById('file-upload');
+        if(input.files.length === 0) return alert("Select files first");
+        
+        const btn = document.querySelector('button[onclick="uploadFiles()"]');
+        const originalText = btn.innerText;
+        btn.innerText = "Uploading...";
+        btn.disabled = true;
+
+        for (let file of input.files) {
+            // LittleFS doesn't support folders easily via this simple upload, 
+            // so we just upload to root
+            await fetch('/api/upload?name=' + encodeURIComponent(file.name), {
+                method: 'POST',
+                body: file
+            });
+        }
+        
+        btn.innerText = originalText;
+        btn.disabled = false;
+        input.value = "";
+        refreshFiles();
+    }
+
+    async function deleteFile(name) {
+        if(!confirm("Delete " + name + "?")) return;
+        await fetch('/api/files?name=' + encodeURIComponent(name), { method: 'DELETE' });
+        refreshFiles();
+    }
+
+    async function loadConfig() {
+        const res = await fetch('/api/config');
+        config = await res.json();
+        
+        // Populate Idle
+        document.getElementById('idle-interval').value = config.idle.interval_ms || 3000;
+        
+        // Wait for files to populate dropdowns first
+        setTimeout(() => {
+            const idleSelect = document.getElementById('idle-anim');
+            if(config.idle.animation) idleSelect.value = config.idle.animation;
+        }, 500);
+
+        renderEvents();
+    }
+
+    async function saveConfig() {
+        // Build Config Object
+        const newConfig = {
+            meta: config.meta || { name: "WebUpdate", version: "1.0" },
+            idle: {
+                animation: document.getElementById('idle-anim').value,
+                interval_ms: parseInt(document.getElementById('idle-interval').value)
+            },
+            events: {}
+        };
+
+        const rows = document.querySelectorAll('#event-list tr');
+        rows.forEach(row => {
+            const trigger = row.querySelector('.trigger-select').value;
+            const visual = row.querySelector('.visual-select').value;
+            const audio = row.querySelector('.audio-select').value;
+            
+            if(trigger && (visual || audio)) {
+                newConfig.events[trigger] = {
+                    visual: visual,
+                    audio: audio,
+                    priority: 1 // Default
+                };
+            }
+        });
+
+        await fetch('/api/config', {
+            method: 'POST',
+            body: JSON.stringify(newConfig)
+        });
+        
+        alert("Configuration Saved!");
+    }
+
+    // UI RENDERING
+    function renderFileList() {
+        const tbody = document.querySelector('#file-table tbody');
+        tbody.innerHTML = '';
+        files.forEach(f => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${f.name}</td>
+                <td>${f.size} B</td>
+                <td><button class="danger" onclick="deleteFile('${f.name}')">X</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function populateDropdowns() {
+        // Find all dropdowns
+        const binSelects = document.querySelectorAll('.file-select-bin');
+        const wavSelects = document.querySelectorAll('.file-select-wav');
+        
+        const binOptions = `<option value="">(None)</option>` + files
+            .filter(f => f.name.endsWith('.bin'))
+            .map(f => `<option value="/${f.name}">/${f.name}</option>`).join('');
+            
+        const wavOptions = `<option value="">(None)</option>` + files
+            .filter(f => f.name.endsWith('.wav'))
+            .map(f => `<option value="/${f.name}">/${f.name}</option>`).join('');
+
+        binSelects.forEach(s => {
+            const val = s.value;
+            s.innerHTML = binOptions;
+            if(val) s.value = val;
+        });
+
+        wavSelects.forEach(s => {
+            const val = s.value;
+            s.innerHTML = wavOptions;
+            if(val) s.value = val;
+        });
+    }
+
+    function renderEvents() {
+        const tbody = document.getElementById('event-list');
+        tbody.innerHTML = '';
+        
+        Object.entries(config.events).forEach(([trigger, action]) => {
+            addEventRow(trigger, action.visual, action.audio);
+        });
+    }
+
+    function addEventRow(trigger = '', visual = '', audio = '') {
+        const tbody = document.getElementById('event-list');
+        const tr = document.createElement('tr');
+        
+        let eventOptions = KNOWN_EVENTS.map(e => `<option value="${e}" ${e===trigger?'selected':''}>${e}</option>`).join('');
+        
+        tr.innerHTML = `
+            <td>
+                <select class="trigger-select">
+                    ${eventOptions}
+                </select>
+            </td>
+            <td><select class="file-select-bin visual-select"></select></td>
+            <td><select class="file-select-wav audio-select"></select></td>
+            <td><button class="danger" onclick="this.closest('tr').remove()">X</button></td>
+        `;
+        
+        tbody.appendChild(tr);
+        populateDropdowns(); // Re-populate new dropdowns
+        
+        // Set values for new dropdowns
+        if(visual) tr.querySelector('.visual-select').value = visual;
+        if(audio) tr.querySelector('.audio-select').value = audio;
+    }
 </script>
 </body>
 </html>
