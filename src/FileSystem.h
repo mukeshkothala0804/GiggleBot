@@ -7,7 +7,8 @@ class FileSystem {
 public:
     static bool init() {
         // Mount LittleFS, format if failed
-        if (!LittleFS.begin(true)) {
+        // Using "littlefs" partition label to match partitions.csv
+        if (!LittleFS.begin(true, "/littlefs", 10, "littlefs")) {
             Serial.println("LittleFS Mount Failed");
             return false;
         }
