@@ -6,12 +6,17 @@
 
 class AudioInputDriver {
 private:
-    const i2s_port_t I2S_PORT = I2S_NUM_1;
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+    const i2s_port_t I2S_PORT = I2S_NUM_0; // C3 only has I2S0
+#else
+    const i2s_port_t I2S_PORT = I2S_NUM_1; // S3 has I2S0 and I2S1
+#endif
+
     const int BLOCK_SIZE = 128;
     int32_t samples[128]; // Buffer
     
     // Config
-    const int SAMPLE_RATE = 16000;
+    const uint32_t SAMPLE_RATE = 16000;
     // Threshold needs tuning. 
     // INMP441 is 24-bit, but often read as 32-bit. Quiet might be low, loud is high.
     // 32-bit signed max is 2^31.
