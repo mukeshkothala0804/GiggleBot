@@ -16,8 +16,8 @@
     
     // Audio Input (I2S) - Optional/Limited on C3
     #define PIN_I2S_MIC_SCK 8
-    #define PIN_I2S_MIC_WS  10
-    #define PIN_I2S_MIC_SD  2  // Careful with Strap pins
+    #define PIN_I2S_MIC_WS  20 // Changed from 10 to avoid conflict if needed
+    #define PIN_I2S_MIC_SD  10 // Changed from 2 (Strap) to 10
 
     // Input Sensors
     #define PIN_INPUT_BTN 9 // Boot button
@@ -41,7 +41,7 @@
     // Audio Input (I2S - Port 1)
     #define PIN_I2S_MIC_SCK 41
     #define PIN_I2S_MIC_WS  42
-    #define PIN_I2S_MIC_SD  2
+    #define PIN_I2S_MIC_SD  4 // Changed from 2 (Strap Pin) to 4
 
     // Input Sensors
     #define PIN_INPUT_BTN 0  // Boot button
