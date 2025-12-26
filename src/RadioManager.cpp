@@ -18,6 +18,9 @@ void RadioManager::init() {
 
 void RadioManager::beginWiFiAP(const char* ssid, const char* password) {
     WiFi.mode(WIFI_AP);
+    // Disable power saving to ensure UART/USB stability
+    WiFi.setSleep(false);
+    
     if (password) {
         WiFi.softAP(ssid, password);
     } else {
@@ -29,6 +32,9 @@ void RadioManager::beginWiFiAP(const char* ssid, const char* password) {
 
 void RadioManager::beginWiFiSTA(const char* ssid, const char* password) {
     WiFi.mode(WIFI_STA);
+    // Disable power saving to ensure UART/USB stability
+    WiFi.setSleep(false);
+
     WiFi.begin(ssid, password);
     wifiEnabled = true;
     // We don't block here; EventBus or status check handles connection
