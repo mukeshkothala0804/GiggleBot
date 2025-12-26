@@ -9,9 +9,9 @@
     #define PIN_I2C_SDA 5
     #define PIN_I2C_SCL 6
     
-    // Audio Output (I2S)
-    #define PIN_I2S_BCLK 0
-    #define PIN_I2S_LRC  1
+    // Audio Output (I2S) - Remapped for XIAO C3 (Native USB leaves 20/21 free)
+    #define PIN_I2S_BCLK 20
+    #define PIN_I2S_LRC  21
     #define PIN_I2S_DOUT 3 
     
     // Audio Input (I2S) - Disabled on C3 (No pins left / Code limited)
@@ -28,26 +28,26 @@
 
 #else
     // --- ESP32-S3 Configuration ---
+    // Remapped for Seeed Studio XIAO ESP32S3
     
     // Display (I2C)
-    #define PIN_I2C_SDA 8
-    #define PIN_I2C_SCL 9
+    #define PIN_I2C_SDA 5 // D4
+    #define PIN_I2C_SCL 6 // D5
     
     // Audio Output (I2S - Port 0)
-    #define PIN_I2S_BCLK 15
-    #define PIN_I2S_LRC  16
-    #define PIN_I2S_DOUT 17
+    #define PIN_I2S_BCLK 1 // D0
+    #define PIN_I2S_LRC  2 // D1
+    #define PIN_I2S_DOUT 3 // D2
     
     // Audio Input (I2S - Port 1)
-    // Moved from 41/42 (JTAG) to 5/6 to avoid conflict
-    #define PIN_I2S_MIC_SCK 5
-    #define PIN_I2S_MIC_WS  6
-    #define PIN_I2S_MIC_SD  4 // Changed from 2 (Strap Pin) to 4
+    #define PIN_I2S_MIC_SCK 7 // D8
+    #define PIN_I2S_MIC_WS  8 // D9
+    #define PIN_I2S_MIC_SD  9 // D10
 
     // Input Sensors
-    #define PIN_INPUT_BTN 0  // Boot button
-    #define PIN_TOUCH     12 // TTP223
-    #define PIN_VIB       13 // 801S
-    #define PIN_TILT_1    14 // HS-S27P
-    #define PIN_TILT_2    21 // HS-S27P (2nd Axis if needed)
+    #define PIN_INPUT_BTN 0  // Internal Boot Button
+    #define PIN_TOUCH     4  // D3
+    #define PIN_VIB       43 // D6
+    #define PIN_TILT_1    44 // D7
+    #define PIN_TILT_2    -1 // Disabled (No pins left)
 #endif
