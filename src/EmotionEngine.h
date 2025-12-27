@@ -21,13 +21,14 @@ private:
     
     EngineState state;
     unsigned long stateStartTime;
+    unsigned long debugTimer;
 
     void enterIdle();
     void playReaction(BotAction action, BotEvent event);
     void onEvent(BotEvent event);
 
 public:
-    EmotionEngine() : assets(nullptr), audio(nullptr), display(nullptr), state(EngineState::BOOT) {}
+    EmotionEngine() : assets(nullptr), audio(nullptr), display(nullptr), state(EngineState::BOOT), debugTimer(0) {}
     
     void init(DisplayDriver* d, AudioDriver* a);
     void loop();

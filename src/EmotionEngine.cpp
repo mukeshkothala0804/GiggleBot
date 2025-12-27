@@ -37,10 +37,10 @@ void EmotionEngine::onEvent(BotEvent event) {
     }
 
     BotAction action = config.getAction(event);
-    if (action.isValid()) {
-        Serial.printf("Engine: Reacting to event %d\n", (int)event);
-        playReaction(action, event);
-    }
+    
+    // Always react - if action is invalid, playReaction handles debug display
+    Serial.printf("Engine: Reacting to event %s\n", eventToString(event).c_str());
+    playReaction(action, event);
 }
 
 void EmotionEngine::playReaction(BotAction action, BotEvent event) {
@@ -51,13 +51,16 @@ void EmotionEngine::playReaction(BotAction action, BotEvent event) {
     if (action.visualPath.length() > 0) {
         assets->play(action.visualPath, false); // Play once
         visualPlayed = true;
+        debugTimer = 0; // Reset debug timer since we have a real asset
     }
 
     // Debug: If no visual, show event name
     if (!visualPlayed && display) {
+        assets->stop(); // Ensure idle animation stops
         display->clear();
         String text = "EVENT: " + eventToString(event);
         display->drawText(0, 35, text.c_str());
+        debugTimer = millis(); // Set timer to hold display
     }
 
     // Play Audio
@@ -71,9 +74,20 @@ void EmotionEngine::loop() {
 
     // Check for interaction end
     if (state == EngineState::INTERACTION) {
-        if (!assets->isBusy()) {
-            Serial.println("Engine: Interaction done, returning to idle");
-            enterIdle();
+        // If we are playing an asset, wait for it
+        if (assets->isBusy()) {
+            return;
         }
+
+        // If we are in debug mode (no asset), wait for timer
+        if (debugTimer > 0) {
+            if (millis() - debugTimer < 2000) {
+                return; // Keep showing debug text
+            }
+            debugTimer = 0; // Timer expired
+        }
+
+        Serial.println("Engine: Interaction done, returning to idle");
+        enterIdle();
     }
 }
